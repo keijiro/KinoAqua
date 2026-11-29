@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: 16142cfdd81ca46f8ac6acd18ae44068
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - <Shader>k__BackingField: {fileID: 4800000, guid: 783804ab106e4bd7a333359d1ba54d12, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

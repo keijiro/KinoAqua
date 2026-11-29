@@ -1,0 +1,20 @@
+{
+  "scopedRegistries": [
+    {
+      "name": "Keijiro",
+      "url": "https://registry.npmjs.com",
+      "scopes": [
+        "jp.keijiro"
+      ]
+    }
+  ],
+  "dependencies": {
+    "com.unity.inputsystem": "6.7.0",
+    "com.unity.pipeline": "1.0.1",
+    "jp.keijiro.klak.motion": "1.1.1",
+    "jp.keijiro.klak.testtools": "3.1.1",
+    "jp.keijiro.klutter-tools": "2.6.0",
+    "jp.keijiro.shadergraphassets": "2.5.3",
+    "jp.keijiro.vfxgraphassets": "3.10.1"
+  }
+}

@@ -1,61 +1,51 @@
-KinoAqua
-========
+# KinoAqua
 
 ![screenshot](https://i.imgur.com/AqIJD8rl.jpg)
 ![gif](https://i.imgur.com/ZiZ0Avs.gif)
 
-**KinoAqua** is a custom post-processing effect for Unity URP/HDRP that creates
-a watercolor effect. The shader implementation of the effect is inspired by
+**KinoAqua** is a custom post-processing effect for Unity URP that creates a
+watercolor effect. The shader implementation of the effect is inspired by
 [a Shadertoy effect] created by Florian Berger (flockaroo).
 
 [a Shadertoy effect]: https://www.shadertoy.com/view/ltyGRV#
-
-System Requirements
--------------------
-
-- Unity 2022.3 or later
 
 Note that the shader hasn't been optimized enough for practical use. Although
 it's compatible with most of the platforms, it may run significantly slow on
 some devices like mobiles.
 
-How to Install
---------------
+## System requirements
 
-This package uses the [scoped registry] feature to resolve package
-dependencies. Open the Package Manager page in the Project Settings window and
-add the following entry to the Scoped Registries list:
+- Unity 6.3 or later
+- Universal Render Pipeline (Render Graph)
 
-- Name: `Keijiro`
-- URL: `https://registry.npmjs.com`
-- Scope: `jp.keijiro`
+## How to install
 
-![Scoped Registry](https://user-images.githubusercontent.com/343936/162576797-ae39ee00-cb40-4312-aacd-3247077e7fa1.png)
+[Follow those instructions] to set up the scoped registry. Then, you can install
+the KinoAqua (`jp.keijiro.kino.aqua.universal`) package via Package Manager.
 
-Now you can install the package from My Registries page in the Package Manager
-window.
+[Follow those instructions]:
+  https://gist.github.com/keijiro/f8c7e8ff29bfe63d86b888901b82644c
 
-![My Registries](https://user-images.githubusercontent.com/343936/162576825-4a9a443d-62f9-48d3-8a82-a3e80b486f04.png)
+## Update note (v3 to v4)
 
-[scoped registry]: https://docs.unity3d.com/Manual/upm-scoped.html
+- HDRP support was dropped. KinoAqua is now a URP-only package.
+- The `jp.keijiro.kino.aqua` core package was merged into
+  `jp.keijiro.kino.aqua.universal`. Remove `jp.keijiro.kino.aqua` from your
+  project manifest if it was installed explicitly.
+- The shader was changed, so scene references from Aqua Effect need to be
+  updated. The references are upgraded automatically: Open each scene that uses
+  Aqua Effect once, then save it.
 
-How to Use on URP
------------------
+## How to set up
 
-The effect is implemented as a renderer feature on URP. To use the effect, add
-the **Aqua Effect Feature** to the renderer feature list.
+First, you must add the Aqua Effect Feature to the URP Renderer Features list.
+Please check [the manual page] if you haven't used renderer features with URP.
 
-You also have to add the **Aqua Effect** component to camera objects. You can
-control the effect parameters via it, and the effect is only enabled within the
-attached camera objects.
+The Aqua Effect Feature only provides the Pass Event property, which controls
+the render pass injection point. You can control the effect using the Aqua
+Effect component.
 
-[renderer feature]:
-  https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@12.0/manual/urp-renderer-feature.html
+You should add the Aqua Effect component to cameras to activate the effect.
 
-How to Use on HDRP
-------------------
-
-The effect is implemented as a custom post-processing effect on HDRP. To use
-the effect, add `Kino.PostProcessing.Aqua` to the Custom Post Process Orders
-list in the HDRP Global Settings (you can find the entry in the "After Post
-Process" list box).
+[the manual page]:
+  https://docs.unity3d.com/Manual/urp/urp-renderer-feature.html

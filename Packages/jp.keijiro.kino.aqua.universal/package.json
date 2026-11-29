@@ -1,0 +1,13 @@
+{
+  "name": "jp.keijiro.kino.aqua.universal",
+  "version": "3.0.0",
+  "displayName": "KinoAqua",
+  "description": "Watercolor post-processing effect for URP",
+  "unity": "6000.3",
+  "author": "Keijiro Takahashi",
+  "dependencies": { "com.unity.render-pipelines.universal": "17.3.0" },
+  "changelogUrl": "https://github.com/keijiro/KinoAqua/blob/main/CHANGELOG.md",
+  "documentationUrl": "https://github.com/keijiro/KinoAqua",
+  "licensesUrl": "https://github.com/keijiro/KinoAqua/blob/main/LICENSE",
+  "license": "Unlicense"
+}
