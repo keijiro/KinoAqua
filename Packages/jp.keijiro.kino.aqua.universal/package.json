@@ -1,6 +1,6 @@
 {
   "name": "jp.keijiro.kino.aqua.universal",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "displayName": "KinoAqua",
   "description": "Watercolor post-processing effect for URP",
   "unity": "6000.3",
@@ -9,5 +9,8 @@
   "changelogUrl": "https://github.com/keijiro/KinoAqua/blob/main/CHANGELOG.md",
   "documentationUrl": "https://github.com/keijiro/KinoAqua",
   "licensesUrl": "https://github.com/keijiro/KinoAqua/blob/main/LICENSE",
-  "license": "Unlicense"
+  "license": "Unlicense",
+  "_upm": {
+    "changelog": "<b>Added</b><br>- Added Pass Event property to the Aqua Effect Feature to control the render pass injection point.<br>- Exposed the effect parameters as public properties on the Aqua Effect component.<br><br><b>Changed</b><br>- Dropped HDRP support. KinoAqua is now a URP-only package.<br>- Merged the `jp.keijiro.kino.aqua` core package into `jp.keijiro.kino.aqua.universal`.<br>- Migrated the renderer feature to the Render Graph API. Compatibility mode (non-Render Graph path) is no longer supported.<br>- Replaced the Shader Graph implementation with a non-graph HLSL shader. The package no longer depends on `jp.keijiro.shadergraphassets`.<br>- Moved the `OverlayMode` enum to the `Kino.Aqua.Universal` namespace.<br>- Changed the minimum requirement to Unity 6.3 (Universal RP 17.3.0)."
+  }
 }
