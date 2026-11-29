@@ -3,9 +3,24 @@ Desktop.ini
 .DS_Store
 *.swp
 
+/GeneratedAssets
 /Library
 /Logs
 /Recordings
+/Screenshots
 /Temp
+/UIElementsSchema
 /UserSettings
+
+/.utmp
+/mono_crash.*.json
+/Xcode
+/Web
+
+/*.app
+/*.exe
+/*.apk
 /*.tgz
+/*_DoNotShip
+
+/.claude
