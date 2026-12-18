@@ -4,7 +4,14 @@
 //
 // Requires the following resources to be declared before inclusion:
 // _BlitTexture (TEXTURE2D_X), sampler_LinearClamp,
-// _NoiseTexture (TEXTURE2D), sampler_NoiseTexture
+// _NoiseTexture (TEXTURE2D), sampler_NoiseTexture,
+// _EdgeField, _FillField, _ColorField (TEXTURE2D_X)
+//
+// The filter runs in two stages. The prepass (GenerateFields) evaluates
+// everything that only depends on the sample position -- the gradient fields,
+// the edge pattern and the hue-shifted color -- and stores them in the field
+// textures. The main pass (ProcessAt) traces the gradient fields by sampling
+// those textures, which keeps the per-step cost of the loop low.
 
 struct AquaFilter
 {
@@ -70,34 +77,91 @@ struct AquaFilter
         return SAMPLE_TEXTURE2D(_NoiseTexture, sampler_NoiseTexture, p).rgb;
     }
 
-    // Gradient function
+    // Gradient functions
 
-    float2 GetGradient(float2 p, float freq)
+    float2 GetLuminanceGradient(float2 p)
     {
         const float2 dx = float2(interval / 200, 0);
         float ldx = SampleLuminance(p + dx.xy) - SampleLuminance(p - dx.xy);
         float ldy = SampleLuminance(p + dx.yx) - SampleLuminance(p - dx.yx);
-        float2 n = SampleNoise(p * 0.4 * freq).gb - 0.5;
-        return float2(ldx, ldy) + n * 0.05;
+        return float2(ldx, ldy);
+    }
+
+    float2 GetGradientNoise(float2 p, float freq)
+    {
+        return (SampleNoise(p * 0.4 * freq).gb - 0.5) * 0.05;
+    }
+
+    // Edge gradient encoding
+    //
+    // The edge gradient is stored in a 10-bit UNorm texture. g / (|g| + k)
+    // keeps the direction (the only thing the tracer uses) and keeps small
+    // vectors linear, so bilinear filtering around zero crossings behaves like
+    // filtering the raw gradient.
+
+    float2 EncodeEdgeGradient(float2 g)
+    {
+        return g / (length(g) + 0.05) * 0.5 + 0.5;
+    }
+
+    float2 DecodeEdgeGradient(float2 v)
+    {
+        return v * 2 - 1;
+    }
+
+    // Field texture sampling functions
+
+    // Edge field: Compressed gradient (xy) and edge pattern intensity (z)
+    float3 SampleEdgeField(float2 p)
+    {
+        float3 v = SAMPLE_TEXTURE2D_X(_EdgeField, sampler_LinearClamp, SC2UV(p)).xyz;
+        return float3(DecodeEdgeGradient(v.xy), v.z);
+    }
+
+    // Fill field: Gradient (xy)
+    float2 SampleFillField(float2 p)
+    {
+        return SAMPLE_TEXTURE2D_X(_FillField, sampler_LinearClamp, SC2UV(p)).xy;
+    }
+
+    // Color field: Hue-shifted source color (rgb)
+    float3 SampleColorField(float2 p)
+    {
+        return SAMPLE_TEXTURE2D_X(_ColorField, sampler_LinearClamp, SC2UV(p)).rgb;
+    }
+
+    // Field generation function (prepass)
+
+    void GenerateFields(float2 uv,
+                        out float3 edge, out float2 fill, out float3 color)
+    {
+        float2 p = UV2SC(uv);
+        float2 grad = GetLuminanceGradient(p);
+
+        float2 grad_e = grad + GetGradientNoise(p, 1);
+        float pattern = SampleNoise(p * 0.8).r;
+        edge.xy = EncodeEdgeGradient(grad_e);
+        edge.z = pattern * saturate(length(grad_e) * 10);
+
+        fill = grad + GetGradientNoise(p, blurFrequency);
+
+        float shift = SampleNoise(p * 0.1).r * 2;
+        color = SampleColor(p) * HsvToRgb(float3(shift, hueShift, 1));
     }
 
     // Edge / fill processing functions
 
     float ProcessEdge(inout float2 p, float stride)
     {
-        float2 grad = GetGradient(p, 1);
-        float edge = saturate(length(grad) * 10);
-        float pattern = SampleNoise(p * 0.8).r;
-        p += normalize(Rotate90(grad)) * stride;
-        return pattern * edge;
+        float3 field = SampleEdgeField(p);
+        p += normalize(Rotate90(field.xy)) * stride;
+        return field.z;
     }
 
     float3 ProcessFill(inout float2 p, float stride)
     {
-        float2 grad = GetGradient(p, blurFrequency);
-        p += normalize(grad) * stride;
-        float shift = SampleNoise(p * 0.1).r * 2;
-        return SampleColor(p) * HsvToRgb(float3(shift, hueShift, 1));
+        p += normalize(SampleFillField(p)) * stride;
+        return SampleColorField(p);
     }
 
     // Main filter function
